@@ -43,6 +43,16 @@ jobs:
           echo "OMP_ROOT=$(dirname "$(dirname "$COMPILER")")" >> "$GITHUB_ENV"
           chmod +x "$COMPILER"
 
+      - name: Preparar include mysql_samp 1.4.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          INCLUDE_DIR="$OMP_ROOT/qawno/include"
+          mkdir -p "$INCLUDE_DIR"
+          curl -fL "https://github.com/NullSablex/mysql_samp/releases/download/v1.4.1/mysql_samp.inc" -o "$INCLUDE_DIR/mysql_samp.inc"
+          test -s "$INCLUDE_DIR/mysql_samp.inc"
+          grep -q "mysql_connect_file" "$INCLUDE_DIR/mysql_samp.inc"
+
       - name: Compilar gamemode ZK RP
         shell: bash
         run: |
