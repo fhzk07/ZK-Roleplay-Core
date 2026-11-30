@@ -48,7 +48,7 @@ jobs:
         run: |
           set -euo pipefail
           INCLUDE_DIR="$OMP_ROOT/qawno/include"
-          test -f "$INCLUDE_DIR/open.mp"
+          test -f "$INCLUDE_DIR/open.mp.inc"
           mkdir -p build
           LD_LIBRARY_PATH="$(dirname "$COMPILER")" "$COMPILER" \
             "-i$INCLUDE_DIR" \
