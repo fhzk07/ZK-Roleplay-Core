@@ -1,6 +1,5 @@
 #include <a_samp>
 
-#define ZK_NAME "ZK RP"
 #define COLOR_WHITE 0xFFFFFFFF
 #define COLOR_GREEN 0x33CC66FF
 #define COLOR_GREY 0xBFC0C2FF
@@ -23,8 +22,8 @@ public OnGameModeInit()
     SetGravity(0.008);
 
     // Classe inicial provisoria. O spawn definitivo sera definido
-    // depois da escolha do sistema de selecao/criacao de personagem.
-    AddPlayerClass(26, 1481. 녹, -1771.0, 18.8, 0.0, 0, 0, 0, 0, 0, 0);
+    // depois da implementacao da selecao/criacao de personagem.
+    AddPlayerClass(26, 1481.0, -1771.0, 18.8, 0.0, 0, 0, 0, 0, 0, 0);
 
     print("[ZK RP] Base inicial pronta.");
     return 1;
