@@ -34,3 +34,19 @@ Data da revisão: 2026-11-30
 ## Regra de qualidade
 
 Nenhuma etapa será marcada como concluída apenas por existir documentação ou código escrito. Cada etapa exige evidência de compilação, execução ou teste correspondente.
+
+
+## Atualização do diagnóstico de CI — 2026-11-30
+
+Foi consultado diretamente o endpoint de jobs da execução mais recente do GitHub Actions (run `46343351311`, tentativa 2). O job `compile` terminou em falha em aproximadamente dois segundos, com:
+
+- `runner_id: 0`
+- `runner_name: ""`
+- `steps: []`
+- `labels: ["ubuntu-latest"]`
+
+Isso confirma que o job não chegou a executar nenhuma etapa no runner. Portanto, esta falha específica não comprova erro no código Pawn, no download do open.mp ou no comando do compilador: essas etapas não começaram.
+
+### Próxima verificação necessária
+
+Verificar a mensagem de falha exibida na página do job no GitHub Actions e as configurações/limites de execução do GitHub Actions para este repositório/conta. Não alterar o gamemode para tentar corrigir uma falha de alocação de runner. Depois que o runner iniciar e as etapas aparecerem, analisar o primeiro erro real de compilação.
