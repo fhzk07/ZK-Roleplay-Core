@@ -1,0 +1,65 @@
+name: ZK RP - Compilar Pawn
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/zk-foundation
+    paths:
+      - 'server/gamemodes/**'
+      - '.github/workflows/compile-pawn.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar codigo do ZK RP
+        uses: actions/checkout@v4
+
+      - name: Preparar ferramentas oficiais do open.mp
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p omp-tools
+          RELEASE_JSON="$(curl -fsSL https://api.github.com/repos/openmultiplayer/open.mp/releases/latest)"
+          ASSET_URL="$(printf '%s' "$RELEASE_JSON" | jq -r '.assets[] | select(.name == "open.mp-linux-x86.tar.gz") | .browser_download_url' | head -n 1)"
+          if [ -z "$ASSET_URL" ] || [ "$ASSET_URL" = "null" ]; then
+            echo "::error::Nao foi encontrado o pacote Linux oficial do open.mp."
+            exit 1
+          fi
+          curl -fL "$ASSET_URL" -o omp-server.tar.gz
+          mkdir -p omp-tools/server
+          tar -xzf omp-server.tar.gz -C omp-tools/server
+          COMPILER="$(find omp-tools/server -type f -path '*/qawno/pawncc' -print -quit)"
+          if [ -z "$COMPILER" ]; then
+            echo "::error::O pacote oficial nao contem qawno/pawncc no caminho esperado."
+            find omp-tools/server -maxdepth 4 -type f | head -n 80
+            exit 1
+          fi
+          echo "COMPILER=$COMPILER" >> "$GITHUB_ENV"
+          echo "OMP_ROOT=$(dirname "$(dirname "$COMPILER")")" >> "$GITHUB_ENV"
+          chmod +x "$COMPILER"
+
+      - name: Compilar gamemode ZK RP
+        shell: bash
+        run: |
+          set -euo pipefail
+          INCLUDE_DIR="$OMP_ROOT/qawno/include"
+          test -f "$INCLUDE_DIR/open.mp"
+          mkdir -p build
+          LD_LIBRARY_PATH="$(dirname "$COMPILER")" "$COMPILER" \
+            "-i$INCLUDE_DIR" \
+            -d3 \
+            server/gamemodes/zk_rp.pwn \
+            -obuild/zk_rp.amx
+          test -s build/zk_rp.amx
+
+      - name: Publicar gamemode compilado
+        uses: actions/upload-artifact@v4
+        with:
+          name: zk-rp-gamemode
+          path: build/zk_rp.amx
+          if-no-files-found: error
